@@ -1,0 +1,95 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String    @id @default(cuid())
+  name         String
+  employee_id  String    @unique
+  department   String
+  position     String
+  phone        String?
+  avatar       String?
+  role         String    @default("employee")
+  password     String
+  created_at   DateTime  @default(now())
+  updated_at   DateTime  @updatedAt
+  
+  approvals    Approval[] @relation("UserApprovals")
+  approvals_to ApproverApproval[]
+  schedules    Schedule[]
+  checkins     Checkin[]
+  notices      Notice[]
+}
+
+model Approval {
+  id            String    @id @default(cuid())
+  user_id       String
+  type          String
+  status        String    @default("pending")
+  start_date    String
+  end_date      String
+  reason        String?
+  current_node  String
+  approver_id   String?
+  approve_result String?
+  approve_note  String?
+  created_at    DateTime  @default(now())
+  updated_at    DateTime  @updatedAt
+  
+  user          User      @relation("UserApprovals", fields: [user_id], references: [id])
+  approver      ApproverApproval?
+}
+
+model ApproverApproval {
+  id         String   @id @default(cuid())
+  approver_id String
+  approval_id String  @unique
+  
+  approver   User     @relation(fields: [approver_id], references: [id])
+  approval   Approval @relation(fields: [approval_id], references: [id])
+}
+
+model Schedule {
+  id           String    @id @default(cuid())
+  user_id      String
+  date         String
+  shift_type   String
+  start_time   String
+  end_time     String
+  location     String?
+  remark       String?
+  created_at   DateTime  @default(now())
+  updated_at   DateTime  @updatedAt
+  
+  user         User      @relation(fields: [user_id], references: [id])
+}
+
+model Checkin {
+  id            String    @id @default(cuid())
+  user_id       String
+  type          String
+  checkin_time  DateTime
+  location      String?
+  photo_url     String?
+  status        String    @default("normal")
+  created_at    DateTime  @default(now())
+  
+  user          User      @relation(fields: [user_id], references: [id])
+}
+
+model Notice {
+  id           String    @id @default(cuid())
+  title        String
+  content      String
+  author_id    String
+  created_at   DateTime  @default(now())
+  updated_at   DateTime  @updatedAt
+  
+  author       User      @relation(fields: [author_id], references: [id])
+}
